@@ -3,6 +3,14 @@ nameOverride: ""
 fullnameOverride: ""
 replicaCount: 1
 
+# Deployment update strategy. Empty keeps the Kubernetes default
+# (RollingUpdate). With SQLite on a ReadWriteOnce volume use Recreate: a
+# rolling update starts the new pod before the old one stops, and on another
+# node it can never attach the volume.
+#   strategy:
+#     type: Recreate
+strategy: {}
+
 image:
   repository: docker.io/pglombardo/pwpush
   pullPolicy: Always

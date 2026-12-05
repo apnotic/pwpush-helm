@@ -4,6 +4,12 @@ All notable changes to the `passwordpusher` Helm chart. Versions follow [Semanti
 
 Application source: [pglombardo/PasswordPusher](https://github.com/pglombardo/PasswordPusher). Chart source before 0.5.4 lived at `containers/helm` in that repository.
 
+## [0.5.5] - 2026-12-06
+
+### Added
+
+- `strategy`: the Deployment's update strategy (default empty, i.e. RollingUpdate as before). Set `type: Recreate` when SQLite storage sits on a ReadWriteOnce volume, where a rolling update cannot attach the volume to the new pod on another node.
+
 ## [0.5.4] - 2026-12-05
 
 ### Changed
