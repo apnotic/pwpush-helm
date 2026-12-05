@@ -10,9 +10,7 @@ The application itself stays in [pglombardo/PasswordPusher](https://github.com/p
 
 Requires Helm 3.
 
-### Helm repository (after go-live)
-
-Once this repository is public and GitHub Pages is serving `gh-pages`:
+### Helm repository
 
 ```bash
 helm repo add pwpush https://apnotic.github.io/pwpush-helm
@@ -23,7 +21,7 @@ helm install my-passwordpusher pwpush/passwordpusher \
   --namespace pwpush
 ```
 
-### OCI (after go-live)
+### OCI
 
 ```bash
 helm install my-passwordpusher oci://ghcr.io/apnotic/charts/passwordpusher \
@@ -32,7 +30,7 @@ helm install my-passwordpusher oci://ghcr.io/apnotic/charts/passwordpusher \
   --namespace pwpush
 ```
 
-### From this git checkout (works now)
+### From a git checkout
 
 ```bash
 helm install my-passwordpusher ./charts/passwordpusher \
@@ -133,7 +131,7 @@ Secrets and PVCs are not removed automatically.
 - **SQLite:** do not set `replicaCount` above 1. Persist data at `/opt/PasswordPusher/storage`, never `/opt/PasswordPusher/db`.
 - **Image tags:** `stable` is the chart default. Set `releaseChannel` or `env.PWP__RELEASE_CHANNEL` if you pin a different tag and still want the admin update notice to match.
 
-There was no published Helm repo `index.yaml` in the OSS project (users cloned `containers/helm` and installed from disk). After go-live, `https://apnotic.github.io/pwpush-helm` is the `helm repo add` URL. See [CHANGELOG.md](CHANGELOG.md).
+There was no published Helm repo `index.yaml` in the OSS project (users cloned `containers/helm` and installed from disk). `https://apnotic.github.io/pwpush-helm` is the `helm repo add` URL. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Develop
 
@@ -143,7 +141,7 @@ make template  # helm template (default values + metrics/ingress)
 make ct-lint   # chart-testing (if `ct` is installed)
 ```
 
-CI runs the same lint and template checks on pull requests. Chart versions are published from `master` by chart-releaser once the repository is public and GitHub Pages is enabled on the `gh-pages` branch.
+CI runs the same lint and template checks on pull requests. Chart versions are published from `master` by chart-releaser to GitHub Pages (`gh-pages`) and GHCR.
 
 ## License
 

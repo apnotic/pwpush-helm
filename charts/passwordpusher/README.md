@@ -6,7 +6,7 @@ Source: [apnotic/pwpush-helm](https://github.com/apnotic/pwpush-helm). Install s
 
 ## Quickstart
 
-Helm 3+. After go-live:
+Helm 3+:
 
 ```bash
 helm repo add pwpush https://apnotic.github.io/pwpush-helm

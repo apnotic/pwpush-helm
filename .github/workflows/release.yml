@@ -2,9 +2,11 @@
 # and to GHCR as OCI. The OSS PasswordPusher repo never published a Helm
 # index; this workflow is the publish path for this dedicated charts repo.
 #
-# GitHub Pages on a private repository needs a paid plan. Until this repo
-# is public and Pages is enabled on the gh-pages branch,
-# https://apnotic.github.io/pwpush-helm will not serve index.yaml.
+# GitHub Pages serves https://apnotic.github.io/pwpush-helm from gh-pages.
+# chart-releaser (`cr index --push`, default v1.10.0) checks out
+# origin/gh-pages as a worktree and git-adds only index.yaml, so other
+# files (index.html, .nojekyll, artifacthub-repo.yml) survive releases.
+# Do not recreate gh-pages as an orphan branch once it exists.
 name: Release Charts
 
 on:
