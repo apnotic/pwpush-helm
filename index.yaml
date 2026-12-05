@@ -1,0 +1,32 @@
+apiVersion: v1
+entries:
+  passwordpusher:
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
+          description: Chart source moved to apnotic/pwpush-helm; first release from the dedicated charts repository.
+      artifacthub.io/license: Apache-2.0
+    apiVersion: v2
+    appVersion: 2.0.1
+    created: "2026-12-05T15:57:55.273992058Z"
+    description: A Helm chart for Password Pusher
+    digest: a02fa8456420d475387bd3b09c120a069a483b8d93633eabe2bc2ed8d510bc7f
+    home: https://github.com/pglombardo/PasswordPusher
+    keywords:
+    - password
+    - secrets
+    - sharing
+    - kubernetes
+    maintainers:
+    - email: pglombardo@hey.com
+      name: pglombardo
+      url: https://the0x00.dev/
+    name: passwordpusher
+    sources:
+    - https://github.com/apnotic/pwpush-helm
+    - https://github.com/pglombardo/PasswordPusher
+    type: application
+    urls:
+    - https://github.com/apnotic/pwpush-helm/releases/download/passwordpusher-0.5.4/passwordpusher-0.5.4.tgz
+    version: 0.5.4
+generated: "2026-12-05T15:57:55.273435673Z"
