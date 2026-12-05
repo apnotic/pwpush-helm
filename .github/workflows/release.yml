@@ -33,6 +33,24 @@ jobs:
 
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v3.18.4
+
+      # chart-releaser's `cr index` requires origin/gh-pages. The first
+      # release created the GitHub Release then failed here because the
+      # branch did not exist yet.
+      - name: Ensure gh-pages branch exists
+        run: |
+          if git ls-remote --exit-code --heads origin gh-pages; then
+            echo "origin/gh-pages exists"
+            exit 0
+          fi
+          git checkout --orphan gh-pages
+          git reset --hard
+          git commit --allow-empty -m "Initialize gh-pages for Helm chart index"
+          git push origin gh-pages
+          git checkout "${GITHUB_SHA}"
+          git checkout -B master
 
       - name: Run chart-releaser
         uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
@@ -43,13 +61,30 @@ jobs:
           CR_RELEASE_NOTES_FILE: CHANGELOG.md
 
       - name: Login to GHCR
-        if: hashFiles('.cr-release-packages/*') != ''
         run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+      # skip_existing leaves .cr-release-packages empty when the GitHub
+      # Release already exists (the 0.5.4 first run). Backfill from that
+      # release so OCI still gets the chart.
       - name: Push charts to GHCR (OCI)
-        if: hashFiles('.cr-release-packages/*') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           shopt -s nullglob
+          mkdir -p .cr-release-packages
+          pkgs=(.cr-release-packages/*.tgz)
+          if [ ${#pkgs[@]} -eq 0 ]; then
+            echo "No new packages from chart-releaser; downloading GitHub Release assets for OCI"
+            mapfile -t tags < <(gh release list --repo "${GITHUB_REPOSITORY}" --limit 20 --json tagName --jq '.[].tagName')
+            for tag in "${tags[@]}"; do
+              gh release download "${tag}" --repo "${GITHUB_REPOSITORY}" --pattern '*.tgz' --dir .cr-release-packages --clobber
+            done
+          fi
           for pkg in .cr-release-packages/*.tgz; do
-            helm push "$pkg" oci://ghcr.io/apnotic/charts
+            if helm push "$pkg" oci://ghcr.io/apnotic/charts; then
+              echo "Pushed ${pkg}"
+            else
+              echo "helm push failed for ${pkg} (chart may already exist in GHCR)"
+            fi
           done
