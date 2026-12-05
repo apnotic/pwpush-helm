@@ -53,6 +53,7 @@ The chart deploys a Deployment and Service (port 5100), plus optional Ingress an
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `replicaCount` | `1` | Pod replicas. Keep at 1 unless you use a shared `DATABASE_URL` (not SQLite). |
+| `strategy` | `{}` | Deployment update strategy. Use `type: Recreate` with SQLite on a ReadWriteOnce volume. |
 | `image.repository` | `docker.io/pglombardo/pwpush` | Application image |
 | `image.tag` | `stable` | Image tag. Prefer `stable` or a `vX.Y.Z` pin. |
 | `image.pullPolicy` | `Always` | Image pull policy |
@@ -128,7 +129,7 @@ Secrets and PVCs are not removed automatically.
 - **From `containers/helm` in PasswordPusher:** same chart name (`passwordpusher`) and SemVer line. Point Helm at this repository (or install from a checkout of `charts/passwordpusher`). Existing releases can `helm upgrade` in place; resource names from the templates are unchanged.
 - **0.5.3 → 0.5.4:** packaging and source location only. Default values and templates match 0.5.3.
 - **0.5.2+:** `metrics.enabled` adds a dedicated metrics Service; probes use `/up`.
-- **SQLite:** do not set `replicaCount` above 1. Persist data at `/opt/PasswordPusher/storage`, never `/opt/PasswordPusher/db`.
+- **SQLite:** do not set `replicaCount` above 1. Persist data at `/opt/PasswordPusher/storage`, never `/opt/PasswordPusher/db`. On a ReadWriteOnce volume set `strategy.type: Recreate`.
 - **Image tags:** `stable` is the chart default. Set `releaseChannel` or `env.PWP__RELEASE_CHANNEL` if you pin a different tag and still want the admin update notice to match.
 
 There was no published Helm repo `index.yaml` in the OSS project (users cloned `containers/helm` and installed from disk). `https://apnotic.github.io/pwpush-helm` is the `helm repo add` URL. See [CHANGELOG.md](CHANGELOG.md).
