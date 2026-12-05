@@ -1,26 +1,37 @@
-# Helm
+# passwordpusher
 
-A basic Helm deploy of Password Push
+Helm chart for [OSS Password Pusher](https://github.com/pglombardo/PasswordPusher).
+
+Source: [apnotic/pwpush-helm](https://github.com/apnotic/pwpush-helm). Install steps, values overview, and upgrade notes live in the [repository README](https://github.com/apnotic/pwpush-helm#readme).
 
 ## Quickstart
 
-Requires Helm 3+
+Helm 3+. After go-live:
 
-```
-helm install
+```bash
+helm repo add pwpush https://apnotic.github.io/pwpush-helm
+helm repo update
+
+helm install my-passwordpusher pwpush/passwordpusher \
   --create-namespace \
-  --namespace pwpush \
-  my-passwordpusher \
-  .
+  --namespace pwpush
 ```
 
-Where `.` is the path to this `helm` directory. This will create a basic deployment and service, which you can forward to your local machine by running:
+From a git checkout of this repository:
 
-```
-kubectl port-forward --namespace pwpush svc/my-passwordpusher-helm 5555:5100
+```bash
+helm install my-passwordpusher ./charts/passwordpusher \
+  --create-namespace \
+  --namespace pwpush
 ```
 
-and then opening up your browser to [localhost:5555](http://localhost:5555).
+Port-forward:
+
+```bash
+kubectl port-forward --namespace pwpush svc/my-passwordpusher 5555:5100
+```
+
+Then open [http://localhost:5555](http://localhost:5555).
 
 ## Update notice channel
 
@@ -30,8 +41,6 @@ Override with `releaseChannel: latest` (or `stable`), or set `env.PWP__RELEASE_C
 
 ## Uninstall
 
-```
-helm uninstall \
-  -n pwpush \
-  my-passwordpush
+```bash
+helm uninstall my-passwordpusher --namespace pwpush
 ```

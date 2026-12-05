@@ -1,0 +1,7 @@
+# Artifact Hub repository metadata.
+# Copy this file next to index.yaml on the gh-pages branch at go-live.
+# After registering https://apnotic.github.io/pwpush-helm at
+# https://artifacthub.io, set repositoryID to the assigned UUID.
+owners:
+  - name: Peter Giacomo Lombardo
+    email: pglombardo@hey.com

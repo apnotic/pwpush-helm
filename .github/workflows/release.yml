@@ -1,0 +1,55 @@
+# Publishes chart packages to GitHub Releases + gh-pages (helm repo index)
+# and to GHCR as OCI. The OSS PasswordPusher repo never published a Helm
+# index; this workflow is the publish path for this dedicated charts repo.
+#
+# GitHub Pages on a private repository needs a paid plan. Until this repo
+# is public and Pages is enabled on the gh-pages branch,
+# https://apnotic.github.io/pwpush-helm will not serve index.yaml.
+name: Release Charts
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+  pages: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+
+      - name: Install Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      - name: Run chart-releaser
+        uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
+        with:
+          skip_existing: true
+        env:
+          CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          CR_RELEASE_NOTES_FILE: CHANGELOG.md
+
+      - name: Login to GHCR
+        if: hashFiles('.cr-release-packages/*') != ''
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push charts to GHCR (OCI)
+        if: hashFiles('.cr-release-packages/*') != ''
+        run: |
+          shopt -s nullglob
+          for pkg in .cr-release-packages/*.tgz; do
+            helm push "$pkg" oci://ghcr.io/apnotic/charts
+          done
