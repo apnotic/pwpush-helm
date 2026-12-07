@@ -99,5 +99,7 @@ securityContext:
   fsGroup: 1000
 
 # containerSecurityContext:
+#   allowPrivilegeEscalation: false
 #   capabilites:
-#      drop: ALL
+#      drop:
+#        - ALL
